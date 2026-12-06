@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Результат {{ item.id }}{% endblock %}
+{% block content %}
+<h1>{{ 'Редактирование изображения' if item.source_id else 'Результат генерации' }}</h1>
+<p>{{ item.prompt }}</p>
+{% if item.state == "running" %}
+  <p class="notice" role="status">{{ item.message }} Страница обновляется автоматически.</p>
+{% elif item.state == "error" %}
+  <p class="notice" role="alert">{{ item.message }}</p>
+{% endif %}
+{% if item.source_id %}
+  <p><a href="{{ url_for('result', image_id=item.source_id) }}">Открыть исходное изображение</a></p>
+{% endif %}
+{% if item.state == "done" %}
+<div class="results">
+  {% if item.source_id %}
+  <figure>
+    <figcaption>До правки</figcaption>
+    <img src="{{ url_for('file', image_id=item.source_id) }}" alt="Исходное изображение">
+  </figure>
+  {% endif %}
+  <figure>
+    {% if item.source_id %}<figcaption>После правки</figcaption>{% endif %}
+    <img src="{{ url_for('file', image_id=item.id) }}" alt="Результат генерации">
+  </figure>
+</div>
+<p class="hint">{{ models[item.model][0] }} · {{ formats[item.format][2]|join(' × ') }} · {{ '%.1f'|format(item.seconds) }} с</p>
+<p><a href="{{ url_for('file', image_id=item.id, download=1) }}">Скачать PNG</a></p>
+<form class="panel stack" method="post" action="{{ url_for('edit', image_id=item.id) }}">
+  <h2>Изменить изображение</h2>
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <label>Что изменить?
+    <textarea name="prompt" required maxlength="350" rows="3" placeholder="Например, сделать небо пасмурным"></textarea>
+  </label>
+  <p class="hint">Правка применяется ко всей картинке и сохраняется новой версией.</p>
+  <button>Применить изменение</button>
+</form>
+{% endif %}
+{% endblock %}
+{% block script %}
+{% if item.state == "running" %}<script src="{{ url_for('static', filename='refresh.js') }}" defer></script>{% endif %}
+{% endblock %}

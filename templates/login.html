@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Регистрация' if registering else 'Вход' }}{% endblock %}
+{% block content %}
+<section class="panel auth">
+  <h1>{{ 'Регистрация' if registering else 'Вход' }}</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>Логин
+      <input name="username" required minlength="3" maxlength="30" autocomplete="username">
+    </label>
+    <label>Пароль
+      <input name="password" type="password" required minlength="8" maxlength="128"
+             autocomplete="{{ 'new-password' if registering else 'current-password' }}">
+    </label>
+    <button>{{ 'Создать аккаунт' if registering else 'Войти' }}</button>
+  </form>
+  {% if registering %}
+    <p>Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+  {% else %}
+    <p>Впервые здесь? <a href="{{ url_for('register') }}">Создать аккаунт</a></p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Создать изображение</h1>
+<form class="panel stack" method="post" action="{{ url_for('start_generation') }}" id="generate">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <label for="prompt">Описание на русском</label>
+  <textarea id="prompt" name="prompt" required maxlength="350" rows="4"
+            placeholder="Например, горное озеро на рассвете">{{ prompt|default('') }}</textarea>
+  <div class="actions">
+    <button type="button" class="plain" data-operation="correct">Улучшить запрос</button>
+    <button type="button" class="plain" id="recommend" data-operation="classify">Проверить автовыбор</button>
+  </div>
+  <p id="feedback" aria-live="polite" hidden></p>
+  <section id="suggestion" class="suggestion" hidden>
+    <h2>Описание для генератора</h2>
+    <p id="corrected"></p>
+    <button type="button" class="plain" id="accept">Применить правку</button>
+  </section>
+  <div class="columns">
+    <label>Модель
+      <select name="model" id="model">
+        <option value="auto">Авто по запросу</option>
+        {% for key, model in models.items() %}
+          <option value="{{ key }}" {{ 'selected' if request.form.get('model') == key }}>{{ model[0] }} · {{ model[2] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Формат готового PNG
+      <select name="format">
+        {% for key, format in formats.items() %}
+          <option value="{{ key }}" {{ 'selected' if request.form.get('format') == key }}>{{ format[0] }} · {{ format[2]|join(' × ') }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <p class="hint">Генерация выполняется на процессоре и может занять несколько минут. При первом запуске каждой модели скачиваются её файлы.</p>
+  <button type="submit" id="submit-render">Сгенерировать</button>
+</form>
+{% endblock %}
+{% block script %}
+<script src="{{ url_for('static', filename='prompt.js') }}" defer></script>
+{% endblock %}

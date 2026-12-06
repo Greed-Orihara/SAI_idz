@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}История генераций{% endblock %}
+{% block content %}
+<h1>История генераций</h1>
+{% if items %}
+<div class="gallery">
+  {% for item in items %}
+  <article class="panel card">
+    {% if item.state == "done" %}
+      <a href="{{ url_for('result', image_id=item.id) }}">
+        <img src="{{ url_for('file', image_id=item.id) }}" alt="" loading="lazy">
+      </a>
+    {% endif %}
+    <p><a href="{{ url_for('result', image_id=item.id) }}">{{ item.prompt }}</a></p>
+    <p class="hint">{{ item.created }} · {{ models[item.model][0] if item.model else 'Автовыбор' }}
+       {% if item.source_id %} · Правка{% endif %}
+       {% if item.state == 'running' %} · В работе{% elif item.state == 'error' %} · Ошибка{% endif %}
+    </p>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="hint">Здесь появятся ваши изображения и их исправленные версии.</p>
+<a class="button" href="{{ url_for('home') }}">Создать изображение</a>
+{% endif %}
+{% endblock %}

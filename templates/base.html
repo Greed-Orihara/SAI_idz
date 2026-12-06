@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ session.csrf }}">
+  <title>{% block title %}Генератор изображений{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header><nav>
+    <a class="brand" href="{{ url_for('home') }}">Генератор изображений</a>
+    {% if g.user_id %}
+      <a href="{{ url_for('history') }}">История</a>
+      <span class="account">{{ session.username }}</span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <button class="plain" type="submit">Выйти</button>
+      </form>
+    {% endif %}
+  </nav></header>
+  <main>
+    {% for message in get_flashed_messages() %}
+      <p class="notice" role="alert">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block script %}{% endblock %}
+</body>
+</html>
